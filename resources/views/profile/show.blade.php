@@ -67,5 +67,73 @@
             </div>
         </form>
     </div>
+
+    <div class="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="flex items-center justify-between gap-4">
+            <div>
+                <h2 class="text-lg font-semibold text-slate-900">Alamat Tersimpan</h2>
+                <p class="text-sm text-slate-500">Kelola alamat utama dan alamat lain untuk checkout.</p>
+            </div>
+        </div>
+
+        @if($user->addresses->isEmpty())
+            <div class="rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-4 text-slate-600">
+                Belum ada alamat tersimpan. Tambahkan alamat baru di bawah.
+            </div>
+        @else
+            <div class="space-y-4">
+                @foreach($user->addresses as $address)
+                    <div class="rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
+                        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <p class="font-semibold text-slate-900">{{ $address->label ?: 'Alamat ' . $loop->iteration }}</p>
+                                    @if($address->is_default)
+                                        <span class="rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">Utama</span>
+                                    @endif
+                                </div>
+                                <p class="mt-2 text-sm text-slate-600">{{ $address->address }}</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                @unless($address->is_default)
+                                    <form method="POST" action="{{ route('profile.address.default', $address) }}">
+                                        @csrf
+                                        <button type="submit" class="rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-700">Jadikan Utama</button>
+                                    </form>
+                                @endunless
+                                <form method="POST" action="{{ route('profile.address.destroy', $address) }}" onsubmit="return confirm('Hapus alamat ini?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="rounded-full bg-rose-100 px-4 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-200">Hapus</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
+    <div class="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="mb-4 text-lg font-semibold text-slate-900">Tambah Alamat Baru</h2>
+        <form method="POST" action="{{ route('profile.address.store') }}" class="space-y-4">
+            @csrf
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-700">Label alamat</label>
+                <input type="text" name="label" value="{{ old('label') }}" placeholder="Contoh: Rumah, Kantor" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none focus:border-slate-700" />
+            </div>
+            <div>
+                <label class="mb-2 block text-sm font-medium text-slate-700">Alamat lengkap</label>
+                <textarea name="address" rows="3" placeholder="Masukkan alamat lengkap Anda" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none focus:border-slate-700">{{ old('address') }}</textarea>
+            </div>
+            <div class="flex items-center gap-3">
+                <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" name="is_default" value="1" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                    Jadikan alamat utama
+                </label>
+            </div>
+            <button type="submit" class="rounded-full bg-amber-500 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-amber-400">Simpan Alamat</button>
+        </form>
+    </div>
 </div>
 @endsection

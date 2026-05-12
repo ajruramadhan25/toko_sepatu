@@ -69,8 +69,23 @@
                     <form method="POST" action="{{ route('orders.store') }}" class="space-y-4">
                         @csrf
                         <div class="grid gap-4 md:grid-cols-2">
-                            <input type="text" name="customer_phone" placeholder="Nomor telepon" required class="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none focus:border-slate-700" />
-                            <input type="text" name="shipping_address" placeholder="Alamat pengiriman" required class="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none focus:border-slate-700" />
+                            <input type="text" name="customer_phone" value="{{ old('customer_phone') }}" placeholder="Nomor telepon" required class="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none focus:border-slate-700" />
+                            <div>
+                                <label class="mb-2 block text-sm font-medium text-slate-700">Pilih alamat tersimpan</label>
+                                <select name="address_id" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none focus:border-slate-700">
+                                    <option value="">Pilih alamat atau ketik sendiri</option>
+                                    @foreach(auth()->user()->addresses as $address)
+                                        <option value="{{ $address->id }}" {{ old('address_id') == $address->id ? 'selected' : '' }}>
+                                            {{ $address->label ?: 'Alamat tersimpan ' . $loop->iteration }} {{ $address->is_default ? '(Utama)' : '' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <p class="mt-2 text-sm text-slate-500">Pilih alamat yang sudah tersimpan atau isi alamat baru di bawah.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-slate-700">Alamat pengiriman</label>
+                            <textarea name="shipping_address" rows="3" placeholder="Alamat pengiriman" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none focus:border-slate-700">{{ old('shipping_address') }}</textarea>
                         </div>
                         <div>
                             <label class="mb-2 block text-sm font-medium text-slate-700">Metode Pembayaran</label>

@@ -55,11 +55,29 @@ class OrderController extends Controller
         }
 
         $data = $request->validate([
-            'shipping_address' => ['required', 'string', 'max:500'],
+            'address_id' => ['nullable', 'exists:addresses,id'],
+            'shipping_address' => ['nullable', 'string', 'max:500', 'required_without:address_id'],
             'customer_phone' => ['required', 'string', 'max:30'],
             'payment_method' => ['required', 'string', 'in:bca,mandiri,bni,bri,qris'],
             'notes' => ['nullable', 'string'],
         ]);
+
+        $shippingAddress = null;
+        if (! empty($data['address_id'])) {
+            $address = auth()->user()->addresses()->find($data['address_id']);
+            if (! $address) {
+                return back()->with('error', 'Alamat tersimpan tidak valid.');
+            }
+            $shippingAddress = $address->address;
+        }
+
+        $shippingAddress = $shippingAddress ?: ($data['shipping_address'] ?? null);
+
+        if (! $shippingAddress) {
+            return back()->with('error', 'Pilih alamat tersimpan atau masukkan alamat pengiriman.');
+        }
+
+        $data['shipping_address'] = $shippingAddress;
 
         $total = 0;
         $stockErrors = [];

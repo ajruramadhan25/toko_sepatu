@@ -27,6 +27,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/alamat', [ProfileController::class, 'storeAddress'])->name('profile.address.store');
+    Route::delete('/profile/alamat/{address}', [ProfileController::class, 'destroyAddress'])->name('profile.address.destroy');
+    Route::post('/profile/alamat/{address}/default', [ProfileController::class, 'setDefaultAddress'])->name('profile.address.default');
 
     Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
     Route::post('/keranjang/tambah/{shoe}', [CartController::class, 'add'])->name('cart.add');
